@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1142927-HW07 黑白棋 Othello</title>
+  <meta name="description" content="1142927-HW07：Web 版黑白棋，含四種難度 AI（地獄難度使用 Bitboard + Alpha-Beta + 終局完全搜尋）、3D 翻子動畫、背景音樂與音效。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23137a45'/><circle cx='24' cy='32' r='14' fill='%23111'/><circle cx='42' cy='32' r='14' fill='%23f4f4f4'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <h1><span class="code">1142927-HW07</span> 黑白棋 <small>Othello</small></h1>
+    <div class="audio-mini">
+      <button id="btnMusic" class="icon-btn" title="背景音樂開關" aria-pressed="true">🎵</button>
+      <button id="btnSfx" class="icon-btn" title="音效開關" aria-pressed="true">🔊</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 左側：計分板 -->
+    <section class="panel score-panel" aria-label="計分板">
+      <div class="player-card" id="cardBlack">
+        <div class="mini-disc black"></div>
+        <div class="player-info">
+          <div class="player-name" id="nameBlack">黑子</div>
+          <div class="player-count" id="countBlack">2</div>
+        </div>
+        <div class="turn-arrow">◀</div>
+      </div>
+      <div class="ratio-bar"><div id="ratioBlack"></div></div>
+      <div class="player-card" id="cardWhite">
+        <div class="mini-disc white"></div>
+        <div class="player-info">
+          <div class="player-name" id="nameWhite">白子</div>
+          <div class="player-count" id="countWhite">2</div>
+        </div>
+        <div class="turn-arrow">◀</div>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">按「開始遊戲」開始</div>
+      <div class="thinking" id="thinking" hidden>
+        <span>電腦思考中</span><i></i><i></i><i></i>
+        <div class="think-info" id="thinkInfo"></div>
+      </div>
+      <div class="ai-info" id="aiInfo"></div>
+    </section>
+
+    <!-- 中間：棋盤 -->
+    <section class="board-wrap" aria-label="棋盤">
+      <div class="board-frame">
+        <div class="coords cols" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></div>
+        <div class="coords rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+        <div class="board" id="board" role="grid" aria-label="8×8 棋盤"></div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </section>
+
+    <!-- 右側：控制 -->
+    <section class="panel control-panel" aria-label="遊戲設定">
+      <div class="field">
+        <label for="selMode">模式</label>
+        <select id="selMode">
+          <option value="pvc-black">玩家（黑・先手） vs 電腦</option>
+          <option value="pvc-white">玩家（白・後手） vs 電腦</option>
+          <option value="pvp">玩家 vs 玩家</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>電腦難度</label>
+        <div class="seg" id="segLevel" role="radiogroup">
+          <button data-level="easy" role="radio">簡單</button>
+          <button data-level="normal" role="radio">普通</button>
+          <button data-level="hard" role="radio">困難</button>
+          <button data-level="hell" role="radio" class="hell">地獄</button>
+        </div>
+      </div>
+      <div class="field toggles">
+        <label class="switch"><input type="checkbox" id="chkHints" checked><span></span>顯示可下位置</label>
+        <label class="switch"><input type="checkbox" id="chkPreview" checked><span></span>落子預覽</label>
+        <label class="switch"><input type="checkbox" id="chkTaunt" checked><span></span>電腦嘲諷</label>
+      </div>
+      <div class="buttons">
+        <button id="btnUndo" class="btn">↶ 悔棋</button>
+        <button id="btnRestart" class="btn primary">⟳ 重新開始</button>
+      </div>
+      <div class="field audio">
+        <label class="switch"><input type="checkbox" id="chkMusic" checked><span></span>背景音樂</label>
+        <input type="range" id="volMusic" min="0" max="100" value="50" aria-label="音樂音量">
+        <label class="switch"><input type="checkbox" id="chkSfx" checked><span></span>音效</label>
+        <input type="range" id="volSfx" min="0" max="100" value="80" aria-label="音效音量">
+      </div>
+      <div class="field log-field">
+        <label>步數紀錄 <span id="moveCount">0</span></label>
+        <ol class="move-log" id="moveLog"></ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- 標題畫面（同時用來解除瀏覽器的自動播放限制） -->
+  <div class="overlay" id="titleScreen">
+    <div class="title-card">
+      <div class="title-discs" aria-hidden="true"><i class="b"></i><i class="w"></i><i class="b"></i><i class="w"></i></div>
+      <h2>黑白棋 <span>Othello</span></h2>
+      <p class="sub">1142927-HW07 ・ Web 版</p>
+      <ul class="features">
+        <li>四種難度：簡單・普通・困難・<b>地獄</b></li>
+        <li>3D 翻子動畫・背景音樂・音效</li>
+        <li>玩家對電腦（可選先後手）・雙人對戰</li>
+      </ul>
+      <button id="btnStart" class="btn primary big">開始遊戲</button>
+      <p class="hint">點擊後開始播放音樂（瀏覽器的自動播放限制）</p>
+    </div>
+  </div>
+
+  <!-- 結算畫面 -->
+  <div class="overlay result" id="resultScreen" hidden>
+    <div class="result-card">
+      <div class="result-title" id="resultTitle">你贏了！</div>
+      <div class="result-score"><span class="mini-disc black"></span><b id="resultBlack">0</b><span class="vs">:</span><b id="resultWhite">0</b><span class="mini-disc white"></span></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="buttons">
+        <button id="btnResultClose" class="btn">看棋盤</button>
+        <button id="btnResultAgain" class="btn primary">再來一局</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">1142927-HW07 ・ 音樂與音效皆由 Web Audio API 即時合成 ・ AI 在 Web Worker 中運算</footer>
+
+  <script src="js/rules.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

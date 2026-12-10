@@ -1,0 +1,19 @@
+{
+  "name": "1142927-hw07-othello",
+  "version": "1.0.0",
+  "description": "1142927-HW07：Web 版黑白棋（Othello），含地獄難度 AI、3D 翻子動畫、Web Audio 音樂與音效",
+  "private": true,
+  "scripts": {
+    "start": "node tools/record/server.mjs 8080",
+    "test": "node tests/rules.test.mjs",
+    "record": "node tools/record/run-all.mjs",
+    "record:audio": "node tools/record/render-audio.mjs",
+    "record:tts": "node tools/record/tts.mjs",
+    "record:video": "node tools/record/record.mjs",
+    "record:mix": "node tools/record/mix.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  },
+  "license": "MIT"
+}
