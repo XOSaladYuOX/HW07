@@ -3,7 +3,7 @@
 把期中作業的 C# 視窗版黑白棋（Mid-1142927）改寫成 **Web 版**：只用 HTML + CSS + 原生 JavaScript，不需要建置，直接用 GitHub Pages 發布。
 
 - 🎮 **線上試玩（GitHub Pages）**：<https://xosaladyuox.github.io/HW07/>
-- 🎬 **功能介紹影片**：[docs/demo.mp4](docs/demo.mp4)（1920×1080，約 1 分 57 秒，H.264 + AAC）
+- 🎬 **功能介紹影片**：[docs/demo.mp4](docs/demo.mp4)（1920×1080，約 1 分 43 秒，H.264 + AAC，含繁中旁白）
 - 📋 分鏡表：[docs/storyboard.md](docs/storyboard.md)　🗣 旁白稿：[docs/narration.md](docs/narration.md)　✅ 測試清單：[docs/TESTING.md](docs/TESTING.md)
 
 ## 功能列表
